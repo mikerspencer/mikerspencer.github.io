@@ -43,7 +43,8 @@ View on Mastodon
 <h3 class="anchored" data-anchor-id="ups">UPS</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://mikerspencer.com/blog/2026-12-11_ups/IMG_20261209_170344858_min.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Photo of an APC UPS showing full battery health and an input Voltage of 241." width="450"></p>
+<p><img src="https://mikerspencer.com/blog/2026-12-11_ups/IMG_20261209_170344858_min.jpg" class="img-fluid figure-img" alt="Photo of an APC UPS showing full battery health and an input Voltage of 241." width="450"></p>
+<figcaption>Strictly, the voltage recieved by my UPS is not the same as the voltage supplied by the house, but I think it’s usefully indicative.</figcaption>
 </figure>
 </div>
 <p>The UPS for my workstation is a (secondhand) posh one from APC which displays voltage on the front. This is how I know that voltage has been an issue - I can hear the car charger’s PEN (Protective Earth and Neutral) fault protection kick in and then I look at the UPS next to my desk. This isn’t much use during then night when the worst problems seem to be.</p>
