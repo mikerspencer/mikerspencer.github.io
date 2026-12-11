@@ -2,7 +2,7 @@
 title: "Conjuring data"
 description: "You need to answer a question or support an argument, where do you find data?"
 author: "Mike Spencer"
-date: "2026-12-10"
+date: "2026-12-11"
 ---
 
 ## tl;dr
@@ -30,14 +30,15 @@ This is how I know that voltage has been an issue - I can hear the car charger's
 This isn't much use during then night when the worst problems seem to be.
 
 However, APC are very good at open standards and support.
-Turns out there's a wee Linux utility called [apcaccess](https://linux.die.net/man/8/apcaccess) which returns operating information from the UPS device.
+Turns out there's a wee Linux utility called [apcaccess](https://linux.die.net/man/8/apcaccess) which returns operating information from a connected UPS device.
 
 ### Bash
 
 I can access `apcaccess` using a terminal on my workstation, but first I need to install a package and start the daemon:
 
 ```sh
-# I'm on Fedora, so use dnf. For Debian based systems use apt
+# I'm on Fedora, so use dnf.
+# For Debian based systems use apt
 sudo dnf install apcupsd
 
 # Start the daemon
@@ -108,9 +109,9 @@ exit 0
 
 I decided to capture all the data, I might need it later.
 
-This is still an instantaneous, manual reading, so next is to automate the task.
-For this I'm using [cron](https://en.wikipedia.org/wiki/Cron), a scheduler that's been in Linux since the late 1970s - if it ain't broke, don't fix it!
-Our `log.sh` script does everything it needs to, so the only thing we need to do is call it every minute.
+`log.sh` only returns an instantaneous, manual reading, so next is to automate the task.
+For this I'm using [cron](https://en.wikipedia.org/wiki/Cron), a scheduler that's been in *nix systems since the late 1970s - if it ain't broke, don't fix it!
+Our `log.sh` script does everything it needs to, so the only thing we need to do is to run it on a schedule.
 To do this we need to edit our table of cron jobs, use `crontab -e` to launch an editor in your terminal.
 Now we can add our cronjob and save:
 
@@ -121,7 +122,7 @@ Now we can add our cronjob and save:
 Each asterix denotes a different time period, this configuration will run each minute.
 For more information see the [Fedora docs](https://docs.fedoraproject.org/en-US/packaging-guidelines/CronFiles/).
 
-Fantastic, we now have an automated task which is grabbing the line voltage to the UPS every minute.
+Fantastic, we now have an automated task which is grabbing the line voltage supplied to the UPS every minute.
 
 
 ### Visualise
@@ -168,7 +169,6 @@ df |>
   geom_line() +
   # Horizontal lines for acceptable voltage limits
   geom_hline(yintercept = 216.2, colour = "red", linetype = 2) +
-#  geom_hline(yintercept = 253, colour = "red", linetype = 2) +
   labs(title = "Time series of voltage",
        x = "Date-time") +
   theme_bw()
@@ -221,13 +221,13 @@ This assumes heating with gas, oil, wood, etc., rather than electricity.
 
 ### Where are we now?
 
-I have an electricity tariff that is cheap in the night (off-peak) and extra expensive at tea time, the same applies to any electricity we export.
+I have an electricity tariff that is cheap in the night (off-peak) and extra expensive at tea time.
 This means that I shift our heavy electric use to off-peak to reduce cost.
-In the winter most of the charging of the house battery happens at night, there's not enough solar.
+In the winter most of the charging of the house battery happens at night from the grid, there's not enough solar.
 On top of this I heat our water tank, charge the car and run the dishwasher and washing machine.
 Not every night, but they could all happen in the same night.
 I'm encouraged to do this because the price per kWh is 10p less than during the day.
-On car charging alone this saves £2.2 in a three hour charging session.
+On car charging alone this saves £2.2 in a three hour charging session, we might have 3-4 of these a week.
 
 
 ```{r}
@@ -240,7 +240,8 @@ knitr::kable(df, col.names = c("Appliance", "Use (kW)"))
 ```
 
 If this all sounds a lot of electricity, it's well within the single phase capacity of 23 kW.
-But it is approximately double what an old peak load might be.
+But it is approximately double what an old peak load might be and use will be high for a long duration instead of smaller spikes.
+
 We're just a small street of houses like this, I imagine the scale of the challenge to prepare for decarbonisation is large!
 Scotland has an abundance of renewable energy, but the ability for the grid to distribute this energy and for consumers to take advantage of its availability seems a long way behind.
 
