@@ -10,7 +10,547 @@
 <atom:link href="https://mikerspencer.com/blog.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.9.37</generator>
-<lastBuildDate>Wed, 25 Nov 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Fri, 11 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Conjuring data</title>
+  <dc:creator>Mike Spencer</dc:creator>
+  <link>https://mikerspencer.com/blog/2026-12-11_ups/</link>
+  <description><![CDATA[ 
+
+
+
+
+<section id="tldr" class="level2">
+<h2 class="anchored" data-anchor-id="tldr">tl;dr</h2>
+<p>I’ve been suffering with low voltage to my house. Meaning flickering lights, damaged electricals and a car that wont charge.</p>
+<p>I automated collection of voltage data from my UPS (uninteruptable power supply) so I could demonstrate to my electricity network operator the extent of the issue.</p>
+<blockquote class="mastodon-embed blockquote" data-embed-url="https://mastodon.scot/@mikerspencer/117653747209694501/embed" style="background: #FCF8FF; border-radius: 8px; border: 1px solid #C9C4DA; margin: auto; max-width: 540px; min-width: 270px; overflow: hidden; padding: 0;">
+<a href="https://mastodon.scot/@mikerspencer/117653747209694501" target="_blank" style="align-items: center; color: #1C1A25; display: flex; flex-direction: column; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', Roboto, sans-serif; font-size: 14px; justify-content: center; letter-spacing: 0.25px; line-height: 20px; padding: 24px; text-decoration: none;"> <svg xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewbox="0 0 79 75"><path d="M63 45.3v-20c0-4.1-1-7.3-3.2-9.7-2.1-2.4-5-3.7-8.5-3.7-4.1 0-7.2 1.6-9.3 4.7l-2 3.3-2-3.3c-2-3.1-5.1-4.7-9.2-4.7-3.5 0-6.4 1.3-8.6 3.7-2.1 2.4-3.1 5.6-3.1 9.7v20h8V25.9c0-4.1 1.7-6.2 5.2-6.2 3.8 0 5.8 2.5 5.8 7.4V37.7H44V27.1c0-4.9 1.9-7.4 5.8-7.4 3.5 0 5.2 2.1 5.2 6.2V45.3h8ZM74.7 16.6c.6 6 .1 15.7.1 17.3 0 .5-.1 4.8-.1 5.3-.7 11.5-8 16-15.6 17.5-.1 0-.2 0-.3 0-4.9 1-10 1.2-14.9 1.4-1.2 0-2.4 0-3.6 0-4.8 0-9.7-.6-14.4-1.7-.1 0-.1 0-.1 0s-.1 0-.1 0 0 .1 0 .1 0 0 0 0c.1 1.6.4 3.1 1 4.5.6 1.7 2.9 5.7 11.4 5.7 5 0 9.9-.6 14.8-1.7 0 0 0 0 0 0 .1 0 .1 0 .1 0 0 .1 0 .1 0 .1.1 0 .1 0 .1.1v5.6s0 .1-.1.1c0 0 0 0 0 .1-1.6 1.1-3.7 1.7-5.6 2.3-.8.3-1.6.5-2.4.7-7.5 1.7-15.4 1.3-22.7-1.2-6.8-2.4-13.8-8.2-15.5-15.2-.9-3.8-1.6-7.6-1.9-11.5-.6-5.8-.6-11.7-.8-17.5C3.9 24.5 4 20 4.9 16 6.7 7.9 14.1 2.2 22.3 1c1.4-.2 4.1-1 16.5-1h.1C51.4 0 56.7.8 58.1 1c8.4 1.2 15.5 7.5 16.6 15.6Z" fill="currentColor"></path></svg>
+<div style="color: #787588; margin-top: 16px;">
+Post by <span class="citation" data-cites="mikerspencer">@mikerspencer</span><span class="citation" data-cites="mastodon.scot">@mastodon.scot</span>
+</div>
+<div style="font-weight: 500;">
+View on Mastodon
+</div>
+</a>
+</blockquote>
+<script data-allowed-prefixes="https://mastodon.scot/" async="" src="https://mastodon.scot/embed.js"></script>
+</section>
+<section id="how" class="level2">
+<h2 class="anchored" data-anchor-id="how">How?</h2>
+<p>I’ve previously had an emonpi (<a href="https://openenergymonitor.org/">open energy monitor</a>) monitoring electricity, but this has been out of action for a few years. What else do I have to monitor voltage?</p>
+<section id="ups" class="level3">
+<h3 class="anchored" data-anchor-id="ups">UPS</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://mikerspencer.com/blog/2026-12-11_ups/IMG_20261209_170344858_min.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Photo of an APC UPS showing full battery health and an input Voltage of 241." width="450"></p>
+</figure>
+</div>
+<p>The UPS for my workstation is a (secondhand) posh one from APC which displays voltage on the front. This is how I know that voltage has been an issue - I can hear the car charger’s PEN (Protective Earth and Neutral) fault protection kick in and then I look at the UPS next to my desk. This isn’t much use during then night when the worst problems seem to be.</p>
+<p>However, APC are very good at open standards and support. Turns out there’s a wee Linux utility called <a href="https://linux.die.net/man/8/apcaccess">apcaccess</a> which returns operating information from a connected UPS device.</p>
+</section>
+<section id="bash" class="level3">
+<h3 class="anchored" data-anchor-id="bash">Bash</h3>
+<p>I can access <code>apcaccess</code> using a terminal on my workstation, but first I need to install a package and start the daemon:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># I'm on Fedora, so use dnf.</span></span>
+<span id="cb1-2"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># For Debian based systems use apt</span></span>
+<span id="cb1-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sudo</span> dnf install apcupsd</span>
+<span id="cb1-4"></span>
+<span id="cb1-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Start the daemon</span></span>
+<span id="cb1-6"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">systemctl</span> start apcupsd</span></code></pre></div></div>
+<p>Now we can enter <code>apcaccess</code> and get a return!</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">APC</span>      : 001,036,0867</span>
+<span id="cb2-2"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">DATE</span>     : 2026-12-09 19:29:07 +0000  </span>
+<span id="cb2-3"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">HOSTNAME</span> : study</span>
+<span id="cb2-4"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">VERSION</span>  : 3.14.14 <span class="er" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">(</span><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">31</span> May 2016<span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">)</span> <span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">redhat</span></span>
+<span id="cb2-5"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">UPSNAME</span>  : study</span>
+<span id="cb2-6"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">CABLE</span>    : USB Cable</span>
+<span id="cb2-7"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">DRIVER</span>   : USB UPS Driver</span>
+<span id="cb2-8"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">UPSMODE</span>  : Stand Alone</span>
+<span id="cb2-9"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">STARTTIME:</span> 2026-12-09 19:29:04 +0000  </span>
+<span id="cb2-10"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">MODEL</span>    : Back-UPS RS 1200G </span>
+<span id="cb2-11"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">STATUS</span>   : ONLINE </span>
+<span id="cb2-12"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">LINEV</span>    : 238.0 Volts</span>
+<span id="cb2-13"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">LOADPCT</span>  : 8.0 Percent</span>
+<span id="cb2-14"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">BCHARGE</span>  : 100.0 Percent</span>
+<span id="cb2-15"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">TIMELEFT</span> : 79.6 Minutes</span>
+<span id="cb2-16"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">MBATTCHG</span> : 5 Percent</span>
+<span id="cb2-17"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">MINTIMEL</span> : 3 Minutes</span>
+<span id="cb2-18"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">MAXTIME</span>  : 0 Seconds</span>
+<span id="cb2-19"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">SENSE</span>    : Low</span>
+<span id="cb2-20"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">LOTRANS</span>  : 156.0 Volts</span>
+<span id="cb2-21"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">HITRANS</span>  : 300.0 Volts</span>
+<span id="cb2-22"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">ALARMDEL</span> : 30 Seconds</span>
+<span id="cb2-23"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">BATTV</span>    : 27.2 Volts</span>
+<span id="cb2-24"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">LASTXFER</span> : Unacceptable line voltage changes</span>
+<span id="cb2-25"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">NUMXFERS</span> : 0</span>
+<span id="cb2-26"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">TONBATT</span>  : 0 Seconds</span>
+<span id="cb2-27"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">CUMONBATT:</span> 0 Seconds</span>
+<span id="cb2-28"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">XOFFBATT</span> : N/A</span>
+<span id="cb2-29"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">SELFTEST</span> : NO</span>
+<span id="cb2-30"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">STATFLAG</span> : 0x05000008</span>
+<span id="cb2-31"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">SERIALNO</span> : 3B1233X24934  </span>
+<span id="cb2-32"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">BATTDATE</span> : 2017-03-22</span>
+<span id="cb2-33"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">NOMINV</span>   : 230 Volts</span>
+<span id="cb2-34"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">NOMBATTV</span> : 24.0 Volts</span>
+<span id="cb2-35"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">NOMPOWER</span> : 720 Watts</span>
+<span id="cb2-36"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">FIRMWARE</span> : 877.L4 .I USB FW:L4</span>
+<span id="cb2-37"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">END</span> APC  : 2026-12-09 19:29:07 +0000  </span></code></pre></div></div>
+<p>Brilliant! Lots of info printed to the terminal, and in there we can see <code>LINEV : 238.0 Volts</code>. This is much better than manually looking at the UPS, and printing to stdout is only a short step to creating usable data.</p>
+<p>In Bash we can send the output from stdout to a file using <code>&gt;</code>. So our next step is to write a wee script that does this with a timestamp, to avoid overwriting earlier data. These are the contents of my <code>log.sh</code> file which does this:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#!/bin/bash</span></span>
+<span id="cb3-2"></span>
+<span id="cb3-3"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Execution time</span></span>
+<span id="cb3-4"><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">timestamp</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">$(</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">date</span> +<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"%Y-%m-%d_%H-%M-%S"</span><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">)</span></span>
+<span id="cb3-5"></span>
+<span id="cb3-6"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">apcaccess</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> ~/Documents/ups_log/file_<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">$timestamp</span></span>
+<span id="cb3-7"></span>
+<span id="cb3-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># https://codefather.tech/blog/exit-bash-script/</span></span>
+<span id="cb3-9"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">exit</span> 0</span></code></pre></div></div>
+<p>I decided to capture all the data, I might need it later.</p>
+<p><code>log.sh</code> only returns an instantaneous, manual reading, so next is to automate the task. For this I’m using <a href="https://en.wikipedia.org/wiki/Cron">cron</a>, a scheduler that’s been in *nix systems since the late 1970s - if it ain’t broke, don’t fix it! Our <code>log.sh</code> script does everything it needs to, so the only thing we need to do is to run it on a schedule. To do this we need to edit our table of cron jobs, use <code>crontab -e</code> to launch an editor in your terminal. Now we can add our cronjob and save:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><span class="ex" style="color: null;
+background-color: null;
+font-style: inherit;">0</span> <span class="pp" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">*</span> <span class="pp" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">*</span> <span class="pp" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">*</span> <span class="pp" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">*</span> <span class="pp" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">*</span> ~/log.sh</span></code></pre></div></div>
+<p>Each asterix denotes a different time period, this configuration will run each minute. For more information see the <a href="https://docs.fedoraproject.org/en-US/packaging-guidelines/CronFiles/">Fedora docs</a>.</p>
+<p>Fantastic, we now have an automated task which is grabbing the line voltage supplied to the UPS every minute.</p>
+</section>
+<section id="visualise" class="level3">
+<h3 class="anchored" data-anchor-id="visualise">Visualise</h3>
+<p>We’re now at the point where we have a directory full of text files, one for every minute the cron job was running. The first thing I want to do is read these into R and sift the information I want, but before I do let’s load some packages: <code>library(tidyverse)</code>.</p>
+<section id="read-and-clean-data" class="level4">
+<h4 class="anchored" data-anchor-id="read-and-clean-data">Read and clean data</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># List files in the directory</span></span>
+<span id="cb5-2">f <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list.files</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"~/Documents/ups_log"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">full.names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span>
+<span id="cb5-3"></span>
+<span id="cb5-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># read in parallel (I'm impatient)</span></span>
+<span id="cb5-5">df <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> parallel<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mclapply</span>(f, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">mc.cores =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">14</span>, <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(i){</span>
+<span id="cb5-6">  x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">read_delim</span>(i,</span>
+<span id="cb5-7">                 <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">col_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>,</span>
+<span id="cb5-8">                 <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">delim =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">":"</span>,</span>
+<span id="cb5-9">                 <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">trim_ws =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span>
+<span id="cb5-10"></span>
+<span id="cb5-11">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Take the observations I need and make a table</span></span>
+<span id="cb5-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tibble</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">date =</span> x<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X2[x<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X1 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"DATE"</span>],</span>
+<span id="cb5-13">         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">voltage =</span> x<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X2[x<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X1 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"LINEV"</span>])</span>
+<span id="cb5-14">}) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb5-15">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Stack the table together</span></span>
+<span id="cb5-16">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">bind_rows</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb5-17">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Clean the fields (quicker here as vectorised)</span></span>
+<span id="cb5-18">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">date =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_sub</span>(date, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">19</span>),</span>
+<span id="cb5-19">         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">date =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">parse_date_time</span>(date, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ymd HMS"</span>),</span>
+<span id="cb5-20">         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">voltage =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_remove</span>(voltage, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">" Volts"</span>),</span>
+<span id="cb5-21">         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">voltage =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(voltage))</span></code></pre></div></div>
+</section>
+<section id="time-series-plot" class="level4">
+<h4 class="anchored" data-anchor-id="time-series-plot">Time series plot</h4>
+<p>First up is a plot of the voltage recorded each minute, along with the acceptable lower limit (216.2 V) for context.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://mikerspencer.com/blog/2026-12-11_ups/time-series-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Time series chart of a wiggly black line which drops below a dashed red line a number of times."></p>
+</figure>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">df <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb6-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(date, voltage)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_line</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-4">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Horizontal lines for acceptable voltage limits</span></span>
+<span id="cb6-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_hline</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">yintercept =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">216.2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"red"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linetype =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Time series of voltage"</span>,</span>
+<span id="cb6-7">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Date-time"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_bw</span>()</span></code></pre></div></div>
+</section>
+<section id="voltage-distribution" class="level4">
+<h4 class="anchored" data-anchor-id="voltage-distribution">Voltage distribution</h4>
+<p>We can also plot a cumulative distribution curve for voltage, to see how often given values are exceeded. In this case I’ve marked on 216.2 V, which isn’t met appoximately 5 % of the time.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://mikerspencer.com/blog/2026-12-11_ups/distribution-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Cumulative distribution chart of recorded voltage with a vertical red dashed line showing the lower acceptable voltage, about 5 percent of observations are below this."></p>
+</figure>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">df <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb7-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(voltage)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">stat_ecdf</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_vline</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xintercept =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">216.2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"red"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linetype =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Cumulative distribution"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_bw</span>()</span></code></pre></div></div>
+</section>
+</section>
+</section>
+<section id="background-story" class="level2">
+<h2 class="anchored" data-anchor-id="background-story">Background Story</h2>
+<p>I’m lucky enough to live in a well-insulated, air-tight house. It even has a heatpump, solar panels and battery storage. The dream for a low carbon future and comfortable living.</p>
+<p>I’ve <a href="https://scottishsnow.wordpress.com/2020/03/20/domestic-ds-energy-use/">written previously</a> about some of the ways solar and batteries can save money. Fast-forward 5 years and the investment is fantastic (see <a href="https://en.wikipedia.org/wiki/Boots_theory">Vimes’ boots</a>). We’ve embraced electric living and have an electric car (EV) and bike. The latter sips at the plug socket, but the former does not.</p>
+<p>Many countries are encouraging their citizens to <em>decarbonise energy</em> by moving from gas/oil to electricity. This might be through switching from a combustion engine (ICE) vehicle to an EV, or through domestic solar panels, batteries and heatpumps. I think this is the right move for society to make. Running our lives on renewable energy makes sense financially, politically and ecologically (who doesn’t want to be an ally?). It seems, though, that the electricity distribution network is not ready to handle this dramatic change.</p>
+<section id="how-big-a-change-are-we-talking" class="level3">
+<h3 class="anchored" data-anchor-id="how-big-a-change-are-we-talking">How big a change are we talking?</h3>
+<p>Roll back to a time when the cost-of-living crisis wasn’t so widespread. The peak for electricity use in the UK was tea time, 5 to 6pm ish. Folk came home from work, popped the kettle and the oven on and consumed electricity. Your average oven uses about 2 kW while it’s heating up and a kettle about 3 kW. Let’s add in some lights and a washing machine and the load might get to about 8 kW. But it’s short-lived: a kettle only boils for a couple of minutes, an oven uses much less electricity once warm, and the washing only needs to heat water at the beginning of the cycle. This assumes heating with gas, oil, wood, etc., rather than electricity.</p>
+</section>
+<section id="where-are-we-now" class="level3">
+<h3 class="anchored" data-anchor-id="where-are-we-now">Where are we now?</h3>
+<p>I have an electricity tariff that is cheap in the night (off-peak) and extra expensive at tea time. This means that I shift our heavy electric use to off-peak to reduce cost. In the winter most of the charging of the house battery happens at night from the grid, there’s not enough solar. On top of this I heat our water tank, charge the car and run the dishwasher and washing machine. Not every night, but they could all happen in the same night. I’m encouraged to do this because the price per kWh is 10p less than during the day. On car charging alone this saves £2.2 in a three hour charging session, we might have 3-4 of these a week.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Appliance</th>
+<th style="text-align: right;">Use (kW)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">car</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">domestic battery</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">hot water</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">washing machine</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dishwasher</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>If this all sounds a lot of electricity, it’s well within the single phase capacity of 23 kW. But it is approximately double what an old peak load might be and use will be high for a long duration instead of smaller spikes.</p>
+<p>We’re just a small street of houses like this, I imagine the scale of the challenge to prepare for decarbonisation is large! Scotland has an abundance of renewable energy, but the ability for the grid to distribute this energy and for consumers to take advantage of its availability seems a long way behind.</p>
+</section>
+<section id="dno-resolution" class="level3">
+<h3 class="anchored" data-anchor-id="dno-resolution">DNO resolution</h3>
+<p>How did it turn out? Somewhere between my evidence and a tenacious neighbour, our DNO were encouraged to investigate the issue. They traced the problem to a faulty connection in the substation and have repaired it. Hopefully this is now resolved 🤞</p>
+
+
+</section>
+</section>
+
+ ]]></description>
+  <guid>https://mikerspencer.com/blog/2026-12-11_ups/</guid>
+  <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+</item>
 <item>
   <title>TravelTech meetup talk</title>
   <dc:creator>Mike Spencer</dc:creator>
