@@ -23,7 +23,7 @@ What else do I have to monitor voltage?
 
 ### UPS
 
-![](IMG_20261209_170344858_min.jpg){fig-alt="Photo of an APC UPS showing full battery health and an input Voltage of 241." width=450 fig-align="center"}
+![Strictly, the voltage recieved by my UPS is not the same as the voltage supplied by the house, but I think it's usefully indicative.](IMG_20261209_170344858_min.jpg){fig-alt="Photo of an APC UPS showing full battery health and an input Voltage of 241." width=450 fig-align="center"}
 
 The UPS for my workstation is a (secondhand) posh one from APC which displays voltage on the front.
 This is how I know that voltage has been an issue - I can hear the car charger's PEN (Protective Earth and Neutral) fault protection kick in and then I look at the UPS next to my desk.
